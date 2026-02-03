@@ -1,5 +1,7 @@
-// Recipes data
-const recipes = [
+// =====================
+// Recipe Data
+// =====================
+var recipes = [
   {
     id: 1,
     title: "Classic Spaghetti Carbonara",
@@ -66,31 +68,111 @@ const recipes = [
   }
 ];
 
-// Select container
-const recipeContainer = document.querySelector("#recipe-container");
+// =====================
+// DOM Elements
+// =====================
+var recipeContainer = document.getElementById("recipe-container");
+var filterButtons = document.querySelectorAll(".filters button");
+var sortButtons = document.querySelectorAll(".sorts button");
 
-// Function to create HTML for one recipe card
-const createRecipeCard = (recipe) => {
-  return `
-    <div class="recipe-card" data-id="${recipe.id}">
-      <h3>${recipe.title}</h3>
-      <div class="recipe-meta">
-        <span>⏱️ ${recipe.time} min</span>
-        <span class="difficulty ${recipe.difficulty}">
-          ${recipe.difficulty}
-        </span>
-      </div>
-      <p>${recipe.description}</p>
-    </div>
-  `;
-};
+// =====================
+// Render Functions
+// =====================
+function createRecipeCard(recipe) {
+  return (
+    '<div class="recipe-card" data-id="' + recipe.id + '">' +
+      "<h3>" + recipe.title + "</h3>" +
+      '<div class="recipe-meta">' +
+        "<span>⏱️ " + recipe.time + " min</span>" +
+        '<span class="difficulty ' + recipe.difficulty + '">' +
+          recipe.difficulty +
+        "</span>" +
+      "</div>" +
+      "<p>" + recipe.description + "</p>" +
+    "</div>"
+  );
+}
 
-// Function to render all recipes
-const renderRecipes = (recipesToRender) => {
-  recipeContainer.innerHTML = recipesToRender
-    .map(createRecipeCard)
-    .join("");
-};
+function renderRecipes(list) {
+  var html = "";
+  for (var i = 0; i < list.length; i++) {
+    html += createRecipeCard(list[i]);
+  }
+  recipeContainer.innerHTML = html;
+}
 
-// Initialize app
+// =====================
+// Filter Logic
+// =====================
+function filterRecipes(filter) {
+  var filtered = [];
+
+  if (filter === "all") {
+    filtered = recipes;
+  } else if (filter === "quick") {
+    for (var i = 0; i < recipes.length; i++) {
+      if (recipes[i].time < 30) {
+        filtered.push(recipes[i]);
+      }
+    }
+  } else {
+    for (var j = 0; j < recipes.length; j++) {
+      if (recipes[j].difficulty === filter) {
+        filtered.push(recipes[j]);
+      }
+    }
+  }
+
+  renderRecipes(filtered);
+}
+
+// =====================
+// Sort Logic
+// =====================
+function sortRecipes(type) {
+  var sorted = recipes.slice(); // copy array
+
+  if (type === "name") {
+    sorted.sort(function (a, b) {
+      return a.title.localeCompare(b.title);
+    });
+  } else if (type === "time") {
+    sorted.sort(function (a, b) {
+      return a.time - b.time;
+    });
+  }
+
+  renderRecipes(sorted);
+}
+
+// =====================
+// Active Button Handler
+// =====================
+function setActiveButton(buttons, activeBtn) {
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].classList.remove("active");
+  }
+  activeBtn.classList.add("active");
+}
+
+// =====================
+// Event Listeners
+// =====================
+for (var i = 0; i < filterButtons.length; i++) {
+  filterButtons[i].addEventListener("click", function () {
+    setActiveButton(filterButtons, this);
+    filterRecipes(this.getAttribute("data-filter"));
+  });
+}
+
+for (var j = 0; j < sortButtons.length; j++) {
+  sortButtons[j].addEventListener("click", function () {
+    setActiveButton(sortButtons, this);
+    sortRecipes(this.getAttribute("data-sort"));
+  });
+}
+
+// =====================
+// Init
+// =====================
 renderRecipes(recipes);
